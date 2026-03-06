@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Women's Day 8/3 💐</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ===== FLOATING PETALS BACKGROUND ===== -->
+<div id="petals-container"></div>
+
+<!-- ===== FLOWER CANVAS (JS-drawn flowers) ===== -->
+<canvas id="flower-canvas"></canvas>
+
+<!-- ===== SCENE 1: FLOWER + TITLE + BUTTON ===== -->
+<div id="flower-scene">
+  <div class="main-title">
+    <div class="date">✦ 8 tháng 3 ✦</div>
+    <h1>Happy <span>Women's</span><br>Day</h1>
+    <div class="subtitle">Dành tặng người con gái đặc biệt nhất 🌸</div>
+  </div>
+  <button class="secret-btn" onclick="openLetter()">
+    <span class="btn-icon">💌</span> Có đôi điều muốn nói
+  </button>
+</div>
+
+<!-- ===== SCENE 2: LETTER + PHOTOS ===== -->
+<div id="letter-scene">
+  <div class="letter-wrap">
+
+    <!-- Letter Paper -->
+    <div class="letter-paper" id="letter-paper">
+      <div class="letter-date" id="l-date">Ngày 8 tháng 3 năm 2025</div>
+
+      <div class="letter-greeting" id="l-greet">Gửi em yêu của anh,</div>
+
+      <div class="letter-body">
+        <p id="l-p1">Hôm nay là ngày 8 tháng 3 — ngày của những người phụ nữ tuyệt vời nhất thế giới. Và với anh, người phụ nữ tuyệt vời nhất chính là em.</p>
+        <p id="l-p2">Anh muốn em biết rằng, mỗi ngày được ở bên em là một món quà mà anh không bao giờ coi thường. Nụ cười của em làm cho những ngày xám xịt trở nên rực rỡ hơn, và ánh mắt của em — anh có thể nhìn mãi mà không chán.</p>
+        <p id="l-p3">Em mạnh mẽ hơn em nghĩ, dịu dàng hơn em biết, và xinh đẹp hơn bất kỳ lời nói nào có thể diễn đạt được. Anh tự hào khi được gọi em là của anh.</p>
+        <p id="l-p4">Trong những lúc em lo lắng, hãy nhớ rằng anh luôn ở đây. Trong những lúc em mệt mỏi, hãy dựa vào anh. Và trong những lúc em vui, anh muốn được vui cùng em — mãi mãi.</p>
+        <p id="l-p5">Chúc em một ngày 8/3 thật hạnh phúc, ngập tràn những điều em xứng đáng được nhận. Em thật sự đặc biệt, và anh yêu em rất nhiều. 🌹</p>
+      </div>
+
+      <div class="letter-signature" id="l-sign">Mãi yêu em,<br>Người mà em biết đó 😊</div>
+      <div class="letter-heart" id="l-heart">💕</div>
+    </div>
+
+    <!-- Photos -->
+    <div id="photo-scene">
+      <div class="photo-title">📸 Những khoảnh khắc của em...</div>
+      <div class="photo-grid" id="photo-grid">
+        <!-- 6 photo cards -->
+        <div class="photo-card" id="pc1">
+          <div class="photo-placeholder">🌸<span class="label">Ảnh của em 1</span></div>
+        </div>
+        <div class="photo-card" id="pc2">
+          <div class="photo-placeholder">🌺<span class="label">Ảnh của em 2</span></div>
+        </div>
+        <div class="photo-card" id="pc3">
+          <div class="photo-placeholder">🌹<span class="label">Ảnh của em 3</span></div>
+        </div>
+        <div class="photo-card" id="pc4">
+          <div class="photo-placeholder">💐<span class="label">Ảnh của em 4</span></div>
+        </div>
+        <div class="photo-card" id="pc5">
+          <div class="photo-placeholder">🌷<span class="label">Ảnh của em 5</span></div>
+        </div>
+        <div class="photo-card" id="pc6">
+          <div class="photo-placeholder">✨<span class="label">Ảnh của em 6</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===================================================
+//  FLOATING PETALS BACKGROUND
+// ===================================================
+(function spawnPetals() {
+  const container = document.getElementById('petals-container');
+  const count = 20;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('div');
+    p.className = 'petal-bg';
+    const size = 8 + Math.random() * 14;
+    p.style.cssText = `
+      width:${size}px; height:${size * 1.4}px;
+      left:${Math.random() * 100}vw;
+      top:${100 + Math.random() * 20}vh;
+      --dx:${(Math.random() - 0.5) * 120}px;
+      animation-duration:${5 + Math.random() * 8}s;
+      animation-delay:${Math.random() * 8}s;
+      opacity:0;
+    `;
+    container.appendChild(p);
+  }
+})();
+
+// ===================================================
+//  CANVAS FLOWERS
+// ===================================================
+const canvas = document.getElementById('flower-canvas');
+const ctx = canvas.getContext('2d');
+let flowers = [];
+let animFrame;
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+function hsl(h, s, l, a = 1) {
+  return `hsla(${h},${s}%,${l}%,${a})`;
+}
+
+function drawFlower(x, y, r, petals, color1, color2, phase, t) {
+  ctx.save();
+  ctx.translate(x, y);
+  const pulse = 1 + 0.04 * Math.sin(t * 0.03 + phase);
+  ctx.scale(pulse, pulse);
+
+  // petals
+  for (let i = 0; i < petals; i++) {
+    const angle = (Math.PI * 2 / petals) * i + phase;
+    ctx.save();
+    ctx.rotate(angle);
+    const grad = ctx.createRadialGradient(0, -r * 0.3, r * 0.1, 0, -r * 0.6, r);
+    grad.addColorStop(0, color1);
+    grad.addColorStop(1, color2);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(0, -r * 0.6, r * 0.32, r * 0.55, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // center
+  const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, r * 0.28);
+  cg.addColorStop(0, '#fff5c0');
+  cg.addColorStop(1, '#e8a020');
+  ctx.fillStyle = cg;
+  ctx.beginPath();
+  ctx.arc(0, 0, r * 0.28, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
+const FLOWER_DEFS = [
+  { petals: 5, c1: 'hsla(345,80%,78%,0.85)', c2: 'hsla(345,60%,58%,0.5)' },
+  { petals: 6, c1: 'hsla(330,85%,82%,0.8)',  c2: 'hsla(330,65%,60%,0.45)' },
+  { petals: 8, c1: 'hsla(355,75%,80%,0.75)', c2: 'hsla(355,55%,62%,0.4)' },
+  { petals: 5, c1: 'hsla(30,80%,88%,0.8)',   c2: 'hsla(30,70%,65%,0.45)' },
+  { petals: 7, c1: 'hsla(300,50%,85%,0.7)',  c2: 'hsla(300,45%,68%,0.4)' },
+];
+
+function initFlowers() {
+  flowers = [];
+  const cols = Math.ceil(canvas.width / 160) + 1;
+  const rows = Math.ceil(canvas.height / 160) + 1;
+  for (let c = 0; c < cols; c++) {
+    for (let r = 0; r < rows; r++) {
+      const def = FLOWER_DEFS[Math.floor(Math.random() * FLOWER_DEFS.length)];
+      flowers.push({
+        x: c * 155 + (Math.random() - 0.5) * 60,
+        y: r * 155 + (Math.random() - 0.5) * 60,
+        r: 28 + Math.random() * 24,
+        petals: def.petals,
+        c1: def.c1, c2: def.c2,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+}
+initFlowers();
+window.addEventListener('resize', initFlowers);
+
+let t = 0;
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const f of flowers) {
+    drawFlower(f.x, f.y, f.r, f.petals, f.c1, f.c2, f.phase, t);
+  }
+  t++;
+  animFrame = requestAnimationFrame(loop);
+}
+loop();
+
+// ===================================================
+//  OPEN LETTER
+// ===================================================
+function openLetter() {
+  // Hide flower scene + canvas
+  document.getElementById('flower-scene').classList.add('hidden');
+  document.getElementById('flower-canvas').classList.add('hidden');
+
+  // Show letter scene
+  const ls = document.getElementById('letter-scene');
+  ls.classList.add('visible');
+
+  // Animate letter lines with staggered delays
+  const items = [
+    { id: 'l-date',  delay: 300 },
+    { id: 'l-greet', delay: 800 },
+    { id: 'l-p1',    delay: 1400 },
+    { id: 'l-p2',    delay: 2400 },
+    { id: 'l-p3',    delay: 3500 },
+    { id: 'l-p4',    delay: 4600 },
+    { id: 'l-p5',    delay: 5700 },
+    { id: 'l-sign',  delay: 6800 },
+    { id: 'l-heart', delay: 7600 },
+  ];
+
+  items.forEach(({ id, delay }) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('write');
+    }, delay);
+  });
+
+  // After letter ends, show photos
+  setTimeout(showPhotos, 8800);
+}
+
+// ===================================================
+//  SHOW PHOTOS
+// ===================================================
+function showPhotos() {
+  const scene = document.getElementById('photo-scene');
+  scene.classList.add('visible');
+
+  // Scroll down to photos
+  scene.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  const cards = ['pc1','pc2','pc3','pc4','pc5','pc6'];
+  cards.forEach((id, i) => {
+    setTimeout(() => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('fly-up');
+    }, i * 180);
+  });
+}
+</script>
+</body>
+</html>
